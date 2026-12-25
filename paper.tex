@@ -1,0 +1,294 @@
+% Run pdfLaTeX twice. The finite certificate is checked by verify.py.
+\documentclass[reqno]{amsart}
+\setlength{\textwidth}{34pc}
+\setlength{\textheight}{54pc}
+\calclayout
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={On the Relaxed Collatz Conjecture},
+            pdfauthor={GPT-6.3 Astra}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\reach}{\rightsquigarrow}
+\newcommand{\block}[2]{\xrightarrow{\,#1,#2\,}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\WW}{\mathcal W}
+\title{On the Relaxed Collatz Conjecture}
+\author{GPT-6.3 Astra}
+\date{}
+\begin{document}
+\begin{abstract}
+In the relaxed Collatz process, an odd integer $x$ is replaced by
+$3x+1$, while an even integer $x$ may be replaced by either $3x+1$
+or $x/2$. We prove that every positive integer can reach $1$, as
+conjectured by Alekseyev. In fact, every positive integer can reach
+every positive integer coprime to $3$. We prescribe the number of
+steps of each type and induct on the number of $3x+1$ steps by
+removing short blocks from the two ends of a path. The induction
+rests on a finite covering of rectangles by strips. We supply a
+certificate of the covering and verify it by exact arithmetic.
+\end{abstract}
+\maketitle
+
+\section{A reachability criterion}
+Let $U(x)=3x+1$ for every positive integer $x$ and let $D(x)=x/2$
+for even $x$. Write $x\reach y$ if a word in $U,D$ takes $x$ to $y$
+through positive integers, and $x\block{a}{b}y$ if such a word uses
+exactly $a$ copies of $U$ and $b$ copies of $D$. Call $y$ a unit if
+$3\nmid y$. The following result implies the conjecture of
+Alekseyev~\cite{Alekseyev} by taking $w=1$.
+
+\begin{theorem}\label{main}
+For all positive integers $n,w$ with $3\nmid w$, we have $n\reach w$.
+\end{theorem}
+
+For integers $a,b\ge0$ put
+\[
+ p=3^a,\qquad q=2^b,\qquad r=q/p,\qquad d=ry-x-\tfrac12,
+ \qquad \rho=133/200.
+\]
+For each $x$ let $\WW_x$ be a finite union of closed intervals,
+depending only on $x\bmod128$. The file \texttt{windows.txt} defines
+these sets. A row $u,L_1,H_1,\ldots,L_m,H_m$ specifies the union of
+$[L_i/200,H_i/200]$ for $x\equiv u\pmod{128}$. Each of the $128$ rows
+contains a nondegenerate interval in $(0,2)$. For example,
+$\WW_x=[61/100,6/5]$ for $x\equiv2\pmod8$.
+
+\begin{proposition}\label{criterion}
+Let $x,y$ be positive integers with $y$ a unit. For $a\ge2$ and
+$b\ge0$ we have
+\[
+ r\ge\rho,\qquad d\in\WW_x
+ \quad\Longrightarrow\quad x\block{a}{b}y.
+\]
+\end{proposition}
+
+\begin{proof}[Deduction of Theorem~\ref{main}]
+Starting from $n$, apply $U$ until reaching some $x\ge w$.
+Fix an open interval $(l,h)\subset\WW_x$. We can choose $a\ge2$
+and $b\ge0$ with
+\[
+ \frac{x+1/2+l}{w}<\frac{2^b}{3^a}<\frac{x+1/2+h}{w}.
+\]
+Indeed, $\alpha=\log_2 3$ is irrational by unique factorization.
+By the pigeonhole principle, some positive multiple of $\alpha$
+differs from an integer by an arbitrarily small nonzero amount.
+Taking steps of this size around the circle shows that the fractional
+parts of $-a\alpha$ are dense for $a\ge2$. Thus some integer translate
+$b-a\alpha$ lies between the base-$2$ logarithms of the two endpoints.
+Since $x\ge w$, we have $r>1$ and $b>0$. The proposition gives $x\reach w$.
+\end{proof}
+
+\section{Removing short words}\label{sec:remove}
+For $i,k\ge0$ write
+\[
+ S(i,k)=\left\{\sum_{\nu=1}^i3^{i-\nu}2^{f_\nu}
+ \ \middle|\ 0\le f_1\le\cdots\le f_i\le k,\ f_\nu\in\ZZ\right\},
+ \qquad S(0,k)=\{0\}.
+\]
+If $f_\nu$ counts the halvings before the $\nu$-th $U$, the word
+acts over the rationals by $z\mapsto(3^iz+c)/2^k$ for the offset
+$c$ displayed above. Conversely, insert the indicated halvings and
+put any unused ones at the end. An integral endpoint forces every
+intermediate value to be integral. Indeed, once a reduced fraction
+with denominator $2^e$, $e>0$, occurs, $U$ leaves its numerator odd
+and $D$ increases the denominator. In particular,
+\begin{equation}\label{offset}
+ x\block{i}{k}z\quad\Longleftrightarrow\quad 2^kz-3^ix\in S(i,k)
+\end{equation}
+for positive integers $x,z$.
+
+Choose a prefix with offset $c\in S(i,k)$ and a suffix with offset
+$e\in S(j,w)$. Define
+\[
+ X=\frac{3^ix+c}{2^k},\qquad
+ Y=\frac{2^w y-e}{3^j},\qquad
+ h=i+j,\qquad m=k+w.
+\]
+The comparison in the middle of the path has coordinates
+\begin{align}
+ r'&=r\,3^h/2^m, \label{childr}\\
+ d'&=r'Y-X-\tfrac12
+   =\frac{3^i}{2^k}\left(d-A-rB\right),\qquad
+ A=\frac{c+2^k/2}{3^i}-\tfrac12,\quad B=\frac e{2^w}.
+ \label{childd}
+\end{align}
+A pair of words is \emph{admissible} if $1\le h\le15$, $m\le24$,
+$X,Y$ are integers, $3\nmid Y$, $r'\ge\rho$ and $d'\in\WW_X$.
+In particular $Y=(X+1/2+d')/r'>0$. We will use such a pair only
+when $a-h\ge2$. Then $r'=2^{b-m}/3^{a-h}\ge\rho$ implies $b-m\ge0$.
+
+\begin{remark}
+For instance, if $8\mid x$ and $13/15\le d\le19/20$, first use
+$D$ and then $U$, leaving $y$ unchanged. We have $X=3x/2+1\equiv1
+\pmod4$, $r'=3r/2$, and $d'=\frac32(d-\frac12)\in[110/200,135/200]$.
+Every row with index $1\bmod4$ contains that interval.
+\end{remark}
+
+\begin{lemma}[Finite covering]\label{cover}
+Suppose $x,y$ are positive integers with $3\nmid y$,
+$\rho\le r<2\rho$ and $d=ry-x-1/2\in\WW_x$.
+\begin{enumerate}
+\item There is an admissible pair of words.
+\item If $r=2^b/3^a$ with $2\le a\le16$ and $b\ge0$, there is an
+admissible pair with $h\le a-2$, or $2^by-3^ax$ occurs in the row
+for $a$ in Table~\ref{small}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{criterion} from Lemma~\ref{cover}]
+Use strong induction on $a$, with all $b\ge0$ allowed. For $r\ge2\rho$
+replace $(y,b)$ by $(2y,b-1)$ until $\rho\le r<2\rho$. This preserves
+$d$ and the unit condition on $y$. Each removed halving can be
+appended again at the end.
+
+If $a\ge17$, any pair from part~(1) has $a-h\ge2$. If $2\le a\le16$,
+use part~(2). In the table case, \eqref{offset} gives the required
+word directly. Otherwise apply induction to $X,Y,a-h,b-m$ using
+\eqref{childr} and \eqref{childd}. By \eqref{offset} we may concatenate
+\[
+ x\block{i}{k}X\block{a-h}{b-m}Y\block{j}{w}y .
+\]
+For $a=2$ the table applies since $h\ge1$.
+\end{proof}
+
+\begin{table}[t]
+\caption{Residual offsets and exponent lists in \eqref{offset}.
+For each $a$ the value of $b$ is fixed by $\rho\le2^b/3^a<2\rho$.}
+\label{small}
+\centering\small
+\begin{tabular}{@{}rrrl@{\qquad}rrrl@{}}
+\toprule
+$a$&$b$&Offset&$(f_\nu)$&$a$&$b$&Offset&$(f_\nu)$\\
+\midrule
+2&3&8&$1,1$      &4&6&82&$1,1,1,2$\\
+2&3&10&$1,2$     &5&8&245&$0,0,0,5,5$\\
+2&3&11&$0,3$     &5&8&248&$0,0,0,0,7$\\
+2&3&14&$1,3$     &5&8&253&$0,2,2,2,4$\\
+3&5&25&$0,2,2$   &5&8&365&$0,2,2,2,7$\\
+3&5&28&$0,0,4$   &7&11&2882&$1,1,1,1,1,6,9$\\
+3&5&32&$1,1,3$   &9&14&18275&$0,0,0,0,0,1,2,6,13$\\
+3&5&34&$1,2,2$   &9&14&21922&$0,0,1,2,2,2,3,11,12$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification of the finite covering}
+The certificate for Lemma~\ref{cover} consists of the pairs of blocks
+in \texttt{cuts.txt.gz} and the intervals in \texttt{windows.txt}.
+The program \texttt{verify.py} checks membership, congruences and
+coverage using integers and exact fractions.
+
+\subsection*{Residue classes and strips}
+A record $(s,u,t,v,i,k,c,j,w,e)$ gives a pair for
+\[
+ x\equiv u\pmod{2^s},\qquad y\equiv v\pmod{3^t}.
+\]
+We check the bounds on $h,m$. Splitting at the first letter gives the offset test
+\[
+ S(i,k)=(3^{i-1}+S(i-1,k))\ \cup\ 2S(i,k-1)
+ \qquad(i>0)
+\]
+with the second term omitted if $k=0$. The least and greatest offsets
+are $(3^i-1)/2$ and $2^k(3^i-1)/2$, and the last summand makes each
+offset a unit for $i>0$.
+
+The condition $k\le s$ lets the checker test integrality of $X$ at
+$u$ and determine its residue modulo $2^{s-k}$. If $j>0$ we require
+$j<t$, so both integrality and the unit condition on $Y$ can be
+tested at $v$. For $j=0$ we have $Y=2^w y$. The checker intersects
+the windows of all rows compatible with the determined residue of
+$X$. Each component $[L,H]$ of positive length gives the closed strip
+\begin{equation}\label{strip}
+ r\ge \rho 2^m/3^h,\qquad
+ A+Br+\frac{2^k}{3^i}L\le d\le
+ A+Br+\frac{2^k}{3^i}H .
+\end{equation}
+Every point of this strip satisfies the required inequalities by
+\eqref{childr} and \eqref{childd}.
+
+\subsection*{Covering the rectangles}
+Start at $s=3,t=0$ with the eight residues $u$. The initial rectangle
+has $\rho\le r\le2\rho$ and $d$ in the smallest interval containing
+all the compatible windows. At each node subtract the strips assigned
+to it. If any region remains, split the residue class by one more
+binary or ternary digit and pass that region to every child. At the
+first ternary digit only $1,2$ are needed. At $s=7$ one can also
+discard the gaps outside $\WW_u$.
+
+Put $M=3^{15}$, $N=2^{24}$, $R=200Mr/N$ and $Z=200Md$.
+In these coordinates the boundaries in \eqref{strip} have integer
+slopes and intercepts, with a rational lower bound on $R$. The
+checker stores each remaining trapezoid as
+\[
+ a_0<R<b_0,\qquad l+u_0R<Z<h_0+v_0R .
+\]
+To subtract $R\ge m_0$, $L_0+zR\le Z\le H_0+zR$, intersect its
+horizontal range with the inequalities
+\[
+ R\ge m_0,\qquad (z-v_0)R<h_0-L_0,\qquad
+ (u_0-z)R<H_0-l.
+\]
+Outside this intersection the trapezoid is unchanged. Inside, retain
+only the portions below and above the strip. These are the operations
+\texttt{subtract} and \texttt{keep}.
+
+Fix a full branch of the tree. Its strips form a finite closed union.
+Any uncovered point in a required rectangle would therefore have a
+relative neighbourhood disjoint from the strips. Since each window
+interval has positive length, this neighbourhood has positive area.
+Hence discarding subdivision boundaries cannot hide a gap.
+
+The checker validates $71\,958$ pairs at $14\,372$ nodes. It visits
+$15\,189$ nodes including $8\,762$ leaves, with no positive area left
+at any leaf. The maximum precisions are ten binary digits and seven
+ternary digits. This proves part~(1).
+
+\subsection*{Small exponents}
+For each $2\le a\le16$ take the unique power $q=2^b$ in
+$[\rho p,2\rho p)$. At this fixed $r=q/p$, work with integer
+intervals for $C=qy-px=p(d+1/2)$. Repeat the same tree traversal,
+subtracting only strips with $h\le a-2$. The node congruences imply
+\[
+ C\equiv -pu\pmod{2^{\min(s,b)}},\qquad
+ C\equiv qv\pmod{3^{\min(t,a)}} .
+\]
+These congruences give a single arithmetic progression. At each leaf
+retain only offsets coprime to $3$ with $d$ in some compatible window.
+This retains every required offset. The resulting pairs $(a,C)$
+are exactly those in Table~\ref{small}, and the checker verifies
+$C\in S(a,b)$ for each. This proves part~(2) and hence Theorem~\ref{main}.
+
+\subsection*{Reproduction}
+Run \mbox{\texttt{python -B verify.py}} with Python 3.10 or later and
+assertions enabled. The command \mbox{\texttt{python -B crosscheck.py}}
+checks the covering by polygon clipping and the small cases by direct
+enumeration. Both programs and the certificate are available at\par
+\noindent\url{https://github.com/Leeham06972452/relaxed-collatz-conjecture}.
+
+\section{An obstruction to a one-sided argument}
+Tao's sign observation~\cite{Tao} explains a difficulty with forward
+expansion. Fix $p=3^a>q=2^b$. For any positive integers $k,T$, no
+word with $ka$ copies of $U$ and $kb$ copies of $D$ takes a positive
+unit into $[3p^kT,3p^kT+(p/q)^k)$. These gaps grow without bound.
+
+Indeed, subtracting $3q^kT$ from the input subtracts $3p^kT$ from the
+output. The translated path is integral by Section~\ref{sec:remove},
+and its input is nonzero since the original input was a unit.
+A negative input stays negative, while a positive input gives an
+output at least $(p/q)^k$. This proves the assertion.
+
+\begin{thebibliography}{9}
+\bibitem{Alekseyev}
+M.~Alekseyev, \emph{Relaxed Collatz $3x+1$ conjecture},
+MathOverflow, 3 September 2015.
+\url{https://mathoverflow.net/q/216358}.
+\bibitem{Tao}
+T.~Tao, \emph{Second answer to Relaxed Collatz $3x+1$ conjecture},
+MathOverflow, 25 September 2022, updated 28 September 2022.
+\url{https://mathoverflow.net/a/431201}.
+\end{thebibliography}
+\end{document}
