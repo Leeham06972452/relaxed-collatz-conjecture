@@ -1,4 +1,4 @@
-import RelaxedCollatz.Covering
+import RelaxedCollatz.Certified
 
 namespace RelaxedCollatz
 
@@ -28,21 +28,21 @@ theorem enough_halvings {a b : ℕ} {p : Pair}
     _ ≤ _ := by gcongr
 
 /-- The normalized case of the induction step. -/
-theorem normalized {W : Windows} {D : Oracle} (hv : verify W D = true)
+theorem normalized {W : Windows} (hv : Certified W)
     {a b x y : ℕ} (hx : 0 < x) (hy : y%3 ≠ 0) (ha : 2 ≤ a)
     (hl : 133 ≤ scale a b) (hh : scale a b < 266)
     (hz : InWindow W x (coord x y (scale a b))) :
     Bridge W x y (scale a b) (a-2) ∨ Runs x a b y := by
   by_cases h : a ≤ 16
-  · rcases cover_small hv hx hy ha h hl hh hz with hb | ⟨c,_,hc,he⟩
+  · rcases hv.small hx hy ha h hl hh hz with hb | ⟨c,_,hc,he⟩
     · exact .inl hb
     · exact .inr (word_sound hc he)
-  · obtain ⟨p,X,Y,h₁,h₂,_,hrest⟩ := cover_large hv hx hy hl hh hz
+  · obtain ⟨p,X,Y,h₁,h₂,_,hrest⟩ := hv.large hx hy hl hh hz
     exact .inl ⟨p,X,Y,h₁,h₂,by omega,hrest⟩
 
 /-- Proposition 1.2. The outer induction decreases the number of up
 steps. The inner induction first removes any extra final halvings. -/
-theorem criterion {W : Windows} {D : Oracle} (hv : verify W D = true)
+theorem criterion {W : Windows} (hv : Certified W)
     {a b x y : ℕ} (hx : 0 < x) (hy : y%3 ≠ 0) (ha : 2 ≤ a)
     (hr : 133 ≤ scale a b) (hz : InWindow W x (coord x y (scale a b))) :
     Runs x a b y := by

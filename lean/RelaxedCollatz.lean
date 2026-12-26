@@ -6,8 +6,8 @@ import RelaxedCollatz.Verified
 # On the Relaxed Collatz Conjecture
 
 The main statements use only natural numbers and reachability in the graph
-defined in RelaxedCollatz.Path. The sole use of native_decide is isolated
-in RelaxedCollatz.Verified.
+defined in RelaxedCollatz.Path. The kernel checks all steps, including
+the proof of the finite covering in RelaxedCollatz.Verified.
 -/
 
 namespace RelaxedCollatz

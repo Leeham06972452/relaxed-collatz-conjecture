@@ -40,17 +40,17 @@ theorem admissible_of_bridge {W : Windows} {x y B : ℕ} {r : ℚ}
     by unfold ρ; linarith,window_iff.mpr hz⟩
 
 /-- Lemma 2.2(1), including both ends of every closed vertical interval. -/
-theorem finite_covering {W : Windows} {D : Oracle} (hv : verify W D = true)
+theorem finite_covering {W : Windows} (hv : Certified W)
     {x y : ℕ} {r : ℚ} (hx : 0 < x) (hy : y%3 ≠ 0)
     (hl : ρ ≤ r) (hh : r < 2*ρ) (hz : window W x (distance x y r)) :
     admissible W x y r 15 := by
   unfold ρ at hl hh
-  exact admissible_of_bridge (cover_large hv hx hy (by linarith) (by linarith)
+  exact admissible_of_bridge (hv.large hx hy (by linarith) (by linarith)
     (window_iff.mp hz))
 
 /-- Lemma 2.2(2). In the exceptional case the offset is one of the
 sixteen in the table and belongs to S(a,b) by its printed exponent list. -/
-theorem small_covering {W : Windows} {D : Oracle} (hv : verify W D = true)
+theorem small_covering {W : Windows} (hv : Certified W)
     {x y a b : ℕ} (hx : 0 < x) (hy : y%3 ≠ 0) (ha : 2 ≤ a) (hu : a ≤ 16)
     (hl : ρ ≤ ratio a b) (hh : ratio a b < 2*ρ)
     (hz : window W x (distance x y (ratio a b))) :
@@ -60,15 +60,14 @@ theorem small_covering {W : Windows} {D : Oracle} (hv : verify W D = true)
   rw [window_iff, rescale] at hz
   have hl' : 133 ≤ scale a b := by rw [← rescale]; linarith
   have hh' : scale a b < 266 := by rw [← rescale]; linarith
-  rcases cover_small hv hx hy ha hu hl' hh' hz with h | ⟨c,hc,_,he⟩
+  rcases hv.small hx hy ha hu hl' hh' hz with h | ⟨c,hc,_,he⟩
   · exact .inl (admissible_of_bridge (by rwa [rescale]))
   · have h := table_mem hc
-    simp only [verify,Bool.and_eq_true] at hv
-    rw [base_eq hv.1.2 ha hu hl' hh'] at h
+    rw [base_eq hv.base ha hu hl' hh'] at h
     exact .inr ⟨c,h,hc,he⟩
 
 /-- Proposition 1.2 without changing the scale of the windows. -/
-theorem reachability_criterion {W : Windows} {D : Oracle} (hv : verify W D = true)
+theorem reachability_criterion {W : Windows} (hv : Certified W)
     {x y a b : ℕ} (hx : 0 < x) (hy : y%3 ≠ 0) (ha : 2 ≤ a)
     (hr : ρ ≤ ratio a b) (hz : window W x (distance x y (ratio a b))) :
     Runs x a b y := by

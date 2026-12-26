@@ -35,11 +35,11 @@ theorem pick_counts {W : Windows} (hw : windowsOK W = true) {x w : ℕ}
   · rw [coord,ht]
     constructor <;> linarith [(div_lt_iff₀ hp).mp h₁,(lt_div_iff₀ hp).mp h₂]
 
-/-- All noncomputational reasoning, parametrized by an arbitrary input
-table and rule oracle. There is no assumption on how they were found. -/
-theorem of_verification {W : Windows} {D : Oracle} (hv : verify W D = true)
+/-- Any window table satisfying both parts of the finite covering
+and the stated bounds implies the reachability theorem. -/
+theorem of_verification {W : Windows} (hv : Certified W)
     (n w : ℕ) (hn : 0 < n) (hw : 0 < w) (hc : ¬ 3 ∣ w) : Reach n w := by
-  have hwin := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hv).1).1
+  have hwin := hv.win
   obtain ⟨x,hx,hwx,hpath⟩ := raise_start n hn w
   obtain ⟨a,b,ha,hr,hz⟩ := pick_counts hwin hw hwx
   have hunit : w%3 ≠ 0 := fun h => hc (Nat.dvd_of_mod_eq_zero h)
